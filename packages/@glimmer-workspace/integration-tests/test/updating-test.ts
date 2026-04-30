@@ -1,3 +1,4 @@
+import { TRUSTED_HTML } from '@glimmer/constants';
 import type { Nullable, SimpleElement, SimpleNode } from '@glimmer/interfaces';
 import type { SafeString } from '@glimmer/runtime';
 import type { JitRenderDelegate } from '@glimmer-workspace/integration-tests';
@@ -26,7 +27,12 @@ function makeSafeString(value: string): SafeString {
 }
 
 class SafeStringImpl implements SafeString {
-  constructor(private string: string) {}
+  constructor(private string: string) {
+    this[TRUSTED_HTML] = true;
+  }
+
+  declare [TRUSTED_HTML]: true;
+
   toHTML() {
     return this.string;
   }
@@ -39,6 +45,29 @@ class UpdatingTest extends RenderTest {
   static suiteName = 'Updating';
 
   declare delegate: JitRenderDelegate;
+
+  @test
+  'double curlies with fake SafeString'() {
+    let rawString = '<b>bold</b> and spicy';
+
+    this.registerInternalHelper('fake-safe-string', () => {
+      return createConstRef(
+        {
+          toHTML() {
+            return rawString;
+          },
+          toString() {
+            return rawString;
+          },
+        },
+        'safe-string'
+      );
+    });
+
+    this.render('<div>{{fake-safe-string}}</div>', {});
+    this.assertHTML('<div>&lt;b&gt;bold&lt;/b&gt; and spicy</div>', 'initial render');
+    this.assertStableRerender();
+  }
 
   @test
   'updating a single curly'() {
@@ -309,12 +338,14 @@ class UpdatingTest extends RenderTest {
   'updating a curly with a safe and unsafe string'() {
     interface SafeString {
       string: string;
+      [TRUSTED_HTML]?: boolean;
       toHTML(): string;
       toString(): string;
     }
 
     let safeString = {
       string: '<p>hello world</p>',
+      [TRUSTED_HTML]: true,
       toHTML: function (this: SafeString) {
         return this.string;
       },

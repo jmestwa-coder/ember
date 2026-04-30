@@ -1,3 +1,4 @@
+import { TRUSTED_HTML } from '@glimmer/constants';
 import type { SimpleElement, SimpleNode } from '@glimmer/interfaces';
 import type { SafeString } from '@glimmer/runtime';
 import type { RenderDelegate, RenderTestConstructor } from '@glimmer-workspace/integration-tests';
@@ -9,7 +10,12 @@ function makeSafeString(value: string): SafeString {
 }
 
 class SafeStringImpl implements SafeString {
-  constructor(private string: string) {}
+  constructor(private string: string) {
+    this[TRUSTED_HTML] = true;
+  }
+
+  declare [TRUSTED_HTML]: true;
+
   toHTML() {
     return this.string;
   }

@@ -1,7 +1,9 @@
+import { TRUSTED_HTML } from '@glimmer/constants';
 import type { Dict, Indexable, SimpleDocumentFragment, SimpleNode } from '@glimmer/interfaces';
 
 export interface SafeString {
   toHTML(): string;
+  [TRUSTED_HTML]?: boolean;
 }
 
 export type Insertion = CautiousInsertion | TrustingInsertion;
@@ -48,7 +50,7 @@ export function isIndexable(value: unknown): value is Indexable {
 }
 
 export function isSafeString(value: unknown): value is SafeString {
-  return isIndexable(value) && typeof value['toHTML'] === 'function';
+  return isIndexable(value) && value[TRUSTED_HTML] === true && typeof value['toHTML'] === 'function';
 }
 
 export function isNode(value: unknown): value is SimpleNode {

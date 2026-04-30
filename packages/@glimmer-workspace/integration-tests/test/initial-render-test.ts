@@ -1,3 +1,4 @@
+import { TRUSTED_HTML } from '@glimmer/constants';
 import type { Dict, Nullable, SimpleElement } from '@glimmer/interfaces';
 import type { SafeString } from '@glimmer/runtime';
 import type { ComponentBlueprint, Content } from '@glimmer-workspace/integration-tests';
@@ -119,6 +120,7 @@ class Rehydration extends AbstractRehydrationTests {
       toHTML() {
         return '';
       },
+      [TRUSTED_HTML]: true,
     };
     let obj = { value: safeString };
 
