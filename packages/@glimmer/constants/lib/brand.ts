@@ -1,2 +1,5 @@
 export const IS_COMPILABLE_TEMPLATE = Symbol('IS_COMPILABLE_TEMPLATE');
 export type IS_COMPILABLE_TEMPLATE = typeof IS_COMPILABLE_TEMPLATE;
+
+export const TRUSTED_HTML = Symbol('TRUSTED_HTML');
+export type TRUSTED_HTML = typeof TRUSTED_HTML;

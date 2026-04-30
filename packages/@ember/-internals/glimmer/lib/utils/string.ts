@@ -2,6 +2,7 @@
 @module @ember/template
 */
 
+import { TRUSTED_HTML } from '@glimmer/constants';
 import type { SafeString as GlimmerSafeString } from '@glimmer/runtime';
 
 /**
@@ -42,7 +43,10 @@ export class TrustedHTML implements GlimmerSafeString {
 
   constructor(string: string) {
     this.__string = string;
+    this[TRUSTED_HTML] = true;
   }
+
+  declare [TRUSTED_HTML]: true;
 
   /**
     Get the string back to use as a string.
@@ -216,10 +220,9 @@ export const isHTMLSafe = isTrustedHTML;
 */
 export function isTrustedHTML(str: unknown): str is TrustedHTML {
   return (
-    // SAFETY: cast `as SafeString` only present to make this check "legal"; we
-    // can further improve this by changing the behavior to do an `in` check
-    // instead, but that's worth landing as a separate change for bisecting if
-    // it happens to have an impact on e.g. perf.
-    str !== null && typeof str === 'object' && typeof (str as TrustedHTML).toHTML === 'function'
+    str !== null &&
+    typeof str === 'object' &&
+    (str as TrustedHTML)[TRUSTED_HTML] === true &&
+    typeof (str as TrustedHTML).toHTML === 'function'
   );
 }
