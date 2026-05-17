@@ -12,6 +12,11 @@ const badAttributes = ['href', 'src', 'background', 'action'];
 
 const badAttributesForDataURI = ['src'];
 
+// The URL parser state machine globally ignores U+0009 (Tab), U+000A (LF), and U+000D (CR)
+// characters. Node's legacy `url.parse` does not, so we must strip them to ensure
+// consistent protocol identification during sanitization.
+const FORBIDDEN_PROTOCOL_CHARS = /[\t\n\r]/g;
+
 function has(array: Array<string>, item: string): boolean {
   return array.indexOf(item) !== -1;
 }
@@ -63,7 +68,7 @@ function findProtocolForURL() {
       let protocol = null;
 
       if (typeof url === 'string') {
-        protocol = nodeURL.parse(url).protocol;
+        protocol = nodeURL.parse(url.replace(FORBIDDEN_PROTOCOL_CHARS, '')).protocol;
       }
 
       return protocol === null ? ':' : protocol;
@@ -71,7 +76,7 @@ function findProtocolForURL() {
   } else if (typeof weirdURL === 'function') {
     return (_url: string) => {
       try {
-        let url = new weirdURL(_url);
+        let url = new weirdURL(_url.replace(FORBIDDEN_PROTOCOL_CHARS, ''));
 
         return url.protocol;
       } catch {
